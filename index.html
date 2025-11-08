@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FOIR Calculator - Personal Loans</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Configure Tailwind for custom colors and font -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary-blue': '#1e3a8a', // Dark Blue
+                        'secondary-gray': '#e5e7eb', // Light Gray for outputs
+                        'input-white': '#ffffff', // Pure white for inputs
+                        'warning-red': '#ef4444', // Red for crucial outputs
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar styling for the obligations section */
+        .scrollable-content::-webkit-scrollbar {
+            width: 8px;
+        }
+        .scrollable-content::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        .scrollable-content::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        .scrollable-content::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        
+        /* Basic field styling */
+        .calc-input {
+            @apply w-full p-2 text-sm border-2 border-gray-300 rounded-lg shadow-sm font-medium text-gray-800 focus:ring-primary-blue focus:border-primary-blue transition duration-150;
+        }
+
+        .calc-output {
+            @apply w-full p-2 text-sm bg-secondary-gray text-gray-700 font-semibold rounded-lg shadow-inner border border-gray-300 pointer-events-none select-none;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans p-4 md:p-8 min-h-screen">
+
+    <div class="max-w-4xl mx-auto bg-white rounded-xl shadow-2xl overflow-hidden">
+        
+        <!-- Header -->
+        <header class="bg-primary-blue p-6 text-white text-center rounded-t-xl">
+            <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight">FOIR Calculator - Personal Loans</h1>
+            <p class="mt-2 text-sm font-light italic opacity-90">Enter in White Cells Only — Do Not Touch Shaded Cells</p>
+        </header>
+
+        <!-- Calculator Body -->
+        <main class="p-6 md:p-8 space-y-8">
+
+            <!-- Section 1: Core Inputs -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 p-4 bg-blue-50 rounded-lg border-l-4 border-primary-blue shadow-md">
+                
+                <!-- Co Cat Select -->
+                <div>
+                    <label for="coCat" class="text-sm font-medium text-gray-600 block mb-1">Co Cat (Category)</label>
+                    <select id="coCat" class="calc-input bg-input-white">
+                        <option value="">Select Category</option>
+                        <option value="super_abc">Super A, A, B, C</option>
+                        <option value="cat_d">Cat D, GA, GB, GC</option>
+                    </select>
+                </div>
+
+                <!-- Net Take Home Input -->
+                <div>
+                    <label for="netTakeHome" class="text-sm font-medium text-gray-600 block mb-1">Net Take Home (Monthly Income)</label>
+                    <input type="number" id="netTakeHome" placeholder="e.g., 50000" class="calc-input bg-input-white text-right">
+                </div>
+            </div>
+
+            <!-- Section 2: Proposed Loan Details -->
+            <div class="space-y-4">
+                <h2 class="text-xl font-bold text-gray-800 border-b pb-2">Proposed Loan Details</h2>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    
+                    <!-- Loan Amt -->
+                    <div>
+                        <label for="loanAmt" class="text-xs font-medium text-gray-500 block">Loan Amt</label>
+                        <input type="number" id="loanAmt" placeholder="Amount" class="calc-input bg-input-white text-right">
+                    </div>
+
+                    <!-- IRR -->
+                    <div>
+                        <label for="irr" class="text-xs font-medium text-gray-500 block">IRR (%)</label>
+                        <input type="number" id="irr" placeholder="Rate" class="calc-input bg-input-white text-right">
+                    </div>
+
+                    <!-- Tenor -->
+                    <div>
+                        <label for="tenor" class="text-xs font-medium text-gray-500 block">Tenor (Months)</label>
+                        <input type="number" id="tenor" placeholder="Months" class="calc-input bg-input-white text-right">
+                    </div>
+
+                    <!-- EMI (CALCULATED/OUTPUT) -->
+                    <div>
+                        <label for="emi" class="text-xs font-medium text-gray-500 block">EMI (Calculated)</label>
+                        <div id="emi" class="calc-output text-right">0.00</div>
+                    </div>
+
+                </div>
+            </div>
+            
+            <!-- Section 3: Obligations Lists -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-6 pt-4 border-t">
+
+                <!-- Card Obligations -->
+                <div class="p-4 bg-gray-50 rounded-lg shadow-inner">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4 border-b pb-2">Card Obligation</h3>
+                    <div id="cardObligations" class="space-y-3 scrollable-content max-h-[300px] overflow-y-auto pr-2">
+                        <!-- Card inputs will be generated by JS -->
+                    </div>
+                    <div class="mt-4 pt-3 border-t grid grid-cols-2 gap-4 items-center">
+                        <label class="text-sm font-semibold text-gray-700">Total Card Obligation</label>
+                        <div id="totalCardObligation" class="calc-output text-right font-bold text-primary-blue">0</div>
+                    </div>
+                    <div class="mt-3 grid grid-cols-2 gap-4 items-center">
+                        <label class="text-sm font-semibold text-gray-700">Obligate Card Status</label>
+                        <!-- This is shown as NO/YES in the Excel sheet, assuming it's a derived status -->
+                        <div id="obligateCard" class="calc-output text-right font-bold text-red-600">NO</div>
+                    </div>
+                </div>
+
+                <!-- Loan Obligations -->
+                <div class="p-4 bg-gray-50 rounded-lg shadow-inner">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4 border-b pb-2">Loan Obligation</h3>
+                    <div id="loanObligations" class="space-y-3 scrollable-content max-h-[300px] overflow-y-auto pr-2">
+                        <!-- Loan inputs will be generated by JS -->
+                    </div>
+                    <div class="mt-4 pt-3 border-t grid grid-cols-2 gap-4 items-center">
+                        <label class="text-sm font-semibold text-gray-700">Total Loan Obligation</label>
+                        <div id="totalLoanObligation" class="calc-output text-right font-bold text-primary-blue">0</div>
+                    </div>
+                    <!-- The Total Card Obligations line reappears here in the spreadsheet, keeping it for structure -->
+                    <div class="mt-3 grid grid-cols-2 gap-4 items-center">
+                        <label class="text-sm font-semibold text-gray-700">Total Card Obligations (Summary)</label>
+                        <div id="totalCardObligationSummary" class="calc-output text-right font-bold text-primary-blue">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 4: Final FOIR Results (The Red Section) -->
+            <div class="pt-6 border-t mt-8 space-y-4">
+                
+                <h2 class="text-xl font-bold text-gray-800 border-b pb-2">FOIR Analysis</h2>
+
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    
+                    <!-- FOIR (Calculated) -->
+                    <div>
+                        <label class="text-xs font-medium text-gray-500 block">FOIR (%)</label>
+                        <div id="foir" class="calc-output text-right font-extrabold text-2xl text-warning-red bg-red-100">#NUM!</div>
+                    </div>
+                    
+                    <!-- Cust Type (Calculated) -->
+                    <div class="col-span-1 md:col-span-2">
+                        <label class="text-xs font-medium text-gray-500 block">Cust Type</label>
+                        <div id="custType" class="calc-output text-center h-full flex items-center justify-center bg-yellow-50 text-yellow-800">
+                            Income &lt; 25K across all categories
+                        </div>
+                    </div>
+                    
+                    <!-- Max Permitted FOIR (Static) -->
+                    <div>
+                        <label class="text-xs font-medium text-gray-500 block">Max Permitted FOIR</label>
+                        <div id="maxFoir" class="calc-output text-right font-bold text-green-700 bg-green-100">60%</div>
+                    </div>
+                </div>
+
+                <!-- Final Approval Status / Large Output -->
+                <div class="mt-4 pt-4 border-t-4 border-warning-red rounded-xl bg-red-50 p-6 text-center shadow-lg">
+                    <h3 class="text-lg font-extrabold text-warning-red mb-2">FINAL RESULT</h3>
+                    <div id="finalResult" class="text-3xl font-extrabold text-warning-red">#NUM!</div>
+                    <p class="text-sm text-red-500 italic mt-2">This usually indicates the approval status or max eligible loan.</p>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // --- JAVASCRIPT FOR DYNAMIC INPUTS AND SIMPLE UI LOGIC ---
+
+        const NUM_OBLIGATIONS = 9;
+        
+        const cardContainer = document.getElementById('cardObligations');
+        const loanContainer = document.getElementById('loanObligations');
+
+        // Function to create an input field row
+        function createObligationInput(type, index) {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'flex items-center space-x-2';
+            
+            const label = document.createElement('label');
+            label.className = 'text-sm font-medium text-gray-600 w-1/4 flex-shrink-0';
+            label.textContent = `${type} ${index}`;
+
+            const input = document.createElement('input');
+            input.type = 'number';
+            input.id = `${type.toLowerCase()}${index}`;
+            input.placeholder = '0';
+            input.className = 'calc-input bg-input-white text-right';
+            // Add a shared class for easy calculation lookup
+            input.classList.add(`${type.toLowerCase()}-input`);
+            input.addEventListener('input', updateCalculations);
+
+            wrapper.appendChild(label);
+            wrapper.appendChild(input);
+            return wrapper;
+        }
+
+        // Generate Card and Loan Inputs
+        for (let i = 1; i <= NUM_OBLIGATIONS; i++) {
+            cardContainer.appendChild(createObligationInput('Card', i));
+            loanContainer.appendChild(createObligationInput('Loan', i));
+        }
+
+        // Add listeners to core inputs
+        const primaryInputs = document.querySelectorAll('#netTakeHome, #loanAmt, #irr, #tenor');
+        primaryInputs.forEach(input => {
+            input.addEventListener('input', updateCalculations);
+        });
+        
+        // Simple placeholder calculation function
+        function updateCalculations() {
+            // 1. Get Net Take Home (NTH)
+            const netTakeHome = parseFloat(document.getElementById('netTakeHome').value) || 0;
+
+            // 2. Calculate Total Card Obligation
+            let totalCard = 0;
+            document.querySelectorAll('.card-input').forEach(input => {
+                totalCard += parseFloat(input.value) || 0;
+            });
+            document.getElementById('totalCardObligation').textContent = totalCard.toFixed(2);
+            document.getElementById('totalCardObligationSummary').textContent = totalCard.toFixed(2);
+            
+            // Placeholder for Obligate Card status
+            document.getElementById('obligateCard').textContent = totalCard > 1000 ? 'YES' : 'NO';
+            document.getElementById('obligateCard').classList.toggle('text-green-600', totalCard <= 1000);
+            document.getElementById('obligateCard').classList.toggle('text-red-600', totalCard > 1000);
+
+
+            // 3. Calculate Total Loan Obligation
+            let totalLoan = 0;
+            document.querySelectorAll('.loan-input').forEach(input => {
+                totalLoan += parseFloat(input.value) || 0;
+            });
+            document.getElementById('totalLoanObligation').textContent = totalLoan.toFixed(2);
+
+
+            // --- FIX FOR EMI CALCULATION ---
+            const loanAmt = parseFloat(document.getElementById('loanAmt').value) || 0;
+            const irr = parseFloat(document.getElementById('irr').value) || 0; // % per annum
+            const tenor = parseInt(document.getElementById('tenor').value) || 0; // months
+
+            let emi = 0;
+            let emiText = '#NUM!'; // Default to error state (like Excel)
+
+            if (loanAmt > 0 && tenor > 0) {
+                if (irr > 0) {
+                    // Standard EMI calculation (interest rate > 0)
+                    const R = (irr / 12) / 100; // Monthly Rate
+                    const N = tenor; // Number of months
+                    // EMI Formula: P * R * (1 + R)^N / ((1 + R)^N - 1)
+                    emi = loanAmt * R * Math.pow(1 + R, N) / (Math.pow(1 + R, N) - 1);
+                } else {
+                    // 0% Interest: Simple division of principal by tenor
+                    emi = loanAmt / tenor;
+                }
+                
+                // Format calculated EMI
+                emiText = emi.toFixed(2);
+            }
+            
+            document.getElementById('emi').textContent = emiText;
+            // --- END FIX FOR EMI CALCULATION ---
+
+
+            // 5. Calculate FOIR (Fixed Obligation to Income Ratio)
+            const totalObligation = totalCard + totalLoan + emi;
+            let foir = 0;
+            
+            // Only calculate FOIR if we have income and EMI is successfully calculated (not #NUM!)
+            if (netTakeHome > 0 && emiText !== '#NUM!') {
+                foir = (totalObligation / netTakeHome) * 100;
+            }
+            
+            document.getElementById('foir').textContent = foir > 0 ? foir.toFixed(2) + '%' : '#NUM!';
+            
+            // 6. Update Final Result based on FOIR (Simple placeholder logic)
+            let finalResultText = '#NUM!';
+            
+            // Only update approval status if FOIR is a valid number
+            if (foir > 0) {
+                if (foir < 60) {
+                    finalResultText = 'APPROVED (FOIR: ' + foir.toFixed(1) + '%)';
+                } else {
+                    finalResultText = 'DECLINED (FOIR EXCEEDS 60%)';
+                }
+            } else if (netTakeHome > 0 && emiText !== '#NUM!') {
+                // Handle 0% FOIR case if income is provided but obligations are zero
+                 finalResultText = 'APPROVED (FOIR: 0.0%)';
+            }
+            
+            document.getElementById('finalResult').textContent = finalResultText;
+        }
+
+        // Initial generation of fields and calculation on load
+        updateCalculations();
+
+    </script>
+</body>
+</html>
